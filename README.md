@@ -69,18 +69,18 @@ To work with two organizations at once, add the server twice under different nam
 
 ## Endpoints
 
-`https://mcp.vultr.com/mcp` serves all 197 tools. Some clients struggle with that many, and a model picks the right tool more often from a shorter list. Each product area also has its own endpoint serving only its tools. Add the area to the end of `/mcp`:
+`https://mcp.vultr.com/mcp` serves all 201 tools. Some clients struggle with that many, and a model picks the right tool more often from a shorter list. Each product area also has its own endpoint serving only its tools. Add the area to the end of `/mcp`:
 
 | Endpoint | Tools | Covers |
 |---|---:|---|
-| `/mcp/compute` | 31 | Cloud Compute instances, Bare Metal, snapshots, backups, startup scripts, instance templates and Compute Clusters |
-| `/mcp/network` | 38 | DNS, firewalls, load balancers, VPCs and NAT gateways, reserved IPs, CDN, and legacy private networks |
+| `/mcp/compute` | 33 | Cloud Compute instances, Bare Metal, snapshots, backups, startup scripts, instance templates, Compute Clusters and reserved capacity |
+| `/mcp/network` | 49 | DNS, firewalls, load balancers, VPCs and NAT gateways, Cloud VPNs, reserved IPs, CDN, and legacy private networks |
 | `/mcp/databases` | 30 | Managed Databases: clusters, users, databases, pools, topics, connectors, maintenance and alerts |
 | `/mcp/account` | 23 | Account details, billing and invoices, activity logs, SSH keys, sub-accounts and support tickets |
 | `/mcp/catalog` | 18 | What you can deploy and where: plans, regions, operating systems, ISOs, One-Click apps and Marketplace |
-| `/mcp/storage` | 16 | Block Storage, Object Storage, Vultr File System and storage gateways |
+| `/mcp/storage` | 17 | Block Storage, Object Storage, Vultr File System and storage gateways |
 | `/mcp/registry` | 12 | Container registries, repositories, artifacts, robots and replication |
-| `/mcp/kubernetes` | 14 | Vultr Kubernetes Engine clusters, node pools, versions and upgrades |
+| `/mcp/kubernetes` | 16 | Vultr Kubernetes Engine clusters, node pools, versions and upgrades |
 | `/mcp/inference` | 3 | Serverless Inference subscriptions and usage |
 
 Each endpoint's name matches its tools: `/mcp/compute` serves the `vultr_compute_*` tools, and so on. Kubernetes is kept apart from compute on purpose, because VKE clusters and Compute Clusters are easy to confuse.

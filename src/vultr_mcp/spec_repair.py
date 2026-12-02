@@ -11,7 +11,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-# Operations api.vultr.com serves before its published spec documents them, kept beside openapi.json.
+# Operations api.vultr.com serves that its published spec does not document, kept beside openapi.json.
 SUPPLEMENT_PATH = Path(__file__).resolve().parent.parent.parent / "openapi.supplement.json"
 
 # Language type names the spec uses where JSON Schema types belong.

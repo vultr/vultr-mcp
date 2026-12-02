@@ -42,7 +42,7 @@ def slugify(tag: str) -> str:
 # Kubernetes stays apart from compute because agents confuse VKE clusters with compute clusters.
 ENDPOINT_GROUPS: dict[str, tuple[str, ...]] = {
     "compute": ("instances", "baremetal", "snapshot", "backup", "startup", "instance-templates", "clusters", "capacity"),
-    "network": ("dns", "firewall", "load-balancer", "reserved-ip", "vpcs", "cdns", "private-networks"),
+    "network": ("dns", "firewall", "load-balancer", "reserved-ip", "vpcs", "vpn", "cdns", "private-networks"),
     "databases": ("managed-databases",),
     "account": ("account", "billing", "logs", "ssh", "subaccount", "tickets", "software-licenses"),
     "catalog": ("plans", "region", "os", "iso", "application", "marketplace"),

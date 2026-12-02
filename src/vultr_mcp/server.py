@@ -163,6 +163,7 @@ REVIEWED_CATEGORIES = frozenset(
         "storage-gateways",
         "subaccount",
         "tickets",
+        "vpn",
     }
 )
 
@@ -280,6 +281,7 @@ PRODUCT_NAMES: dict[str, str] = {
     "reserved-ip": "reserved IPs",
     "VPCs": "VPCs",
     "private Networks": "private networks",
+    "vpn": "Cloud VPNs (WireGuard, OpenVPN and IPsec)",
     "CDNs": "CDN pull and push zones",
     "block": "block storage",
     "blocks": "block storage clones",
