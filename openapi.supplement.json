@@ -1,5 +1,5 @@
 {
-  "x-note": "Operations api.vultr.com serves that its published spec does not document yet; each entry is deleted once vultr.com/api documents it, which a test enforces.",
+  "x-note": "Operations api.vultr.com serves that its published spec does not document; an entry is deleted if vultr.com/api ever documents it, which a test enforces.",
   "paths": {
     "/capacity": {
       "get": {
@@ -78,6 +78,188 @@
           "404": {"description": "Not Found"}
         }
       }
+    },
+    "/vpns": {
+      "get": {
+        "summary": "List VPNs",
+        "description": "List the Cloud VPNs on the account.",
+        "operationId": "list-vpns",
+        "tags": ["vpn"],
+        "security": [{"API Key": []}],
+        "parameters": [
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100},
+            "description": "Number of items requested per page, 1 to 500. Default is 100."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {"type": "string"},
+            "description": "Cursor for paging. See [Meta and Pagination](#section/Introduction/Meta-and-Pagination)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "vpns": {"type": "array", "items": {"$ref": "#/components/schemas/vpn"}},
+                    "meta": {"$ref": "#/components/schemas/meta"}
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Bad Request"},
+          "401": {"description": "Unauthorized"},
+          "404": {"description": "Not Found"},
+          "422": {"description": "Unprocessable Entity"}
+        }
+      }
+    },
+    "/vpns/{vpn-id}": {
+      "get": {
+        "summary": "Get VPN",
+        "description": "Get information about a Cloud VPN.",
+        "operationId": "get-vpn",
+        "tags": ["vpn"],
+        "security": [{"API Key": []}],
+        "parameters": [
+          {"name": "vpn-id", "in": "path", "required": true, "schema": {"type": "string"}, "description": "The [VPN id](#operation/list-vpns)."}
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "vpn": {"$ref": "#/components/schemas/vpn"}
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Bad Request"},
+          "401": {"description": "Unauthorized"},
+          "404": {"description": "Not Found"},
+          "422": {"description": "Unprocessable Entity"}
+        }
+      }
+    },
+    "/vpns/{vpn-id}/endpoints": {
+      "get": {
+        "summary": "List VPN Endpoints",
+        "description": "List the endpoints of a Cloud VPN: the clients or peers that connect to it.",
+        "operationId": "list-vpn-endpoints",
+        "tags": ["vpn"],
+        "security": [{"API Key": []}],
+        "parameters": [
+          {"name": "vpn-id", "in": "path", "required": true, "schema": {"type": "string"}, "description": "The [VPN id](#operation/list-vpns)."},
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100},
+            "description": "Number of items requested per page, 1 to 500. Default is 100."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {"type": "string"},
+            "description": "Cursor for paging. See [Meta and Pagination](#section/Introduction/Meta-and-Pagination)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "endpoints": {"type": "array", "items": {"$ref": "#/components/schemas/vpn-endpoint"}},
+                    "meta": {"$ref": "#/components/schemas/meta"}
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Bad Request"},
+          "401": {"description": "Unauthorized"},
+          "404": {"description": "Not Found"},
+          "422": {"description": "Unprocessable Entity"}
+        }
+      }
+    },
+    "/vpns/{vpn-id}/endpoints/{endpoint-id}": {
+      "get": {
+        "summary": "Get VPN Endpoint",
+        "description": "Get information about one endpoint of a Cloud VPN.",
+        "operationId": "get-vpn-endpoint",
+        "tags": ["vpn"],
+        "security": [{"API Key": []}],
+        "parameters": [
+          {"name": "vpn-id", "in": "path", "required": true, "schema": {"type": "string"}, "description": "The [VPN id](#operation/list-vpns)."},
+          {"name": "endpoint-id", "in": "path", "required": true, "schema": {"type": "string"}, "description": "The [VPN Endpoint id](#operation/list-vpn-endpoints)."}
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "endpoint": {"$ref": "#/components/schemas/vpn-endpoint"}
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Bad Request"},
+          "401": {"description": "Unauthorized"},
+          "404": {"description": "Not Found"},
+          "422": {"description": "Unprocessable Entity"}
+        }
+      }
+    },
+    "/vpns/{vpn-id}/endpoints/{endpoint-id}/config": {
+      "get": {
+        "summary": "Get VPN Endpoint Config",
+        "description": "Get the configuration file a client uses to connect to the VPN as this endpoint.",
+        "operationId": "get-vpn-endpoint-config",
+        "tags": ["vpn"],
+        "security": [{"API Key": []}],
+        "parameters": [
+          {"name": "vpn-id", "in": "path", "required": true, "schema": {"type": "string"}, "description": "The [VPN id](#operation/list-vpns)."},
+          {"name": "endpoint-id", "in": "path", "required": true, "schema": {"type": "string"}, "description": "The [VPN Endpoint id](#operation/list-vpn-endpoints)."}
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "config": {"type": "string", "description": "The base64 encoded configuration file."}
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Bad Request"},
+          "401": {"description": "Unauthorized"},
+          "404": {"description": "Not Found"},
+          "422": {"description": "Unprocessable Entity"}
+        }
+      }
     }
   },
   "components": {
@@ -144,6 +326,63 @@
             "type": "object",
             "properties": {
               "id": {"type": "string"}
+            }
+          }
+        }
+      },
+      "vpn": {
+        "type": "object",
+        "description": "A Cloud VPN giving clients or peers access to one VPC.",
+        "properties": {
+          "id": {"type": "string", "description": "A unique ID for the VPN."},
+          "vpc_id": {"type": "string", "description": "The [VPC id](#operation/list-vpcs) the VPN gives access to."},
+          "nat_gateway_id": {"type": "string", "description": "The [NAT Gateway id](#operation/list-nat-gateways) the VPN runs on."},
+          "label": {"type": "string"},
+          "status": {"type": "string"},
+          "date_created": {"type": "string"},
+          "protocol": {"type": "string", "description": "* `wireguard`\n* `openvpn`\n* `ipsec`"},
+          "subnet": {"type": "string", "description": "The IPv4 network VPN clients are addressed from."},
+          "subnet_prefix": {"type": "integer", "description": "The prefix length of `subnet`, 16 to 28."},
+          "public_key": {"type": "string", "description": "The server's WireGuard public key."},
+          "billing": {
+            "type": "object",
+            "properties": {
+              "charges": {"type": "number"},
+              "monthly": {"type": "number"},
+              "next_invoice_date": {"type": "string"}
+            }
+          }
+        }
+      },
+      "vpn-endpoint": {
+        "type": "object",
+        "description": "One client or peer that connects to a Cloud VPN.",
+        "properties": {
+          "id": {"type": "string"},
+          "label": {"type": "string"},
+          "created_at": {"type": "string"},
+          "updated_at": {"type": "string"},
+          "remote_subnets": {
+            "type": "array",
+            "description": "IPsec only: the peer's networks routed over the tunnel.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "subnet": {"type": "string"},
+                "subnet_prefix": {"type": "integer"}
+              }
+            }
+          },
+          "config": {
+            "type": "object",
+            "description": "Connection settings, which vary by protocol.",
+            "properties": {
+              "ip_address": {"type": "string", "description": "The endpoint's address in the VPN subnet; for IPsec, the peer's public address."},
+              "private_key": {"type": "string", "description": "WireGuard only."},
+              "public_key": {"type": "string", "description": "WireGuard only."},
+              "server_public_key": {"type": "string", "description": "WireGuard only."},
+              "pre_shared_key": {"type": "string", "description": "WireGuard and IPsec."},
+              "remote_identifier": {"type": "string", "description": "IPsec only."}
             }
           }
         }

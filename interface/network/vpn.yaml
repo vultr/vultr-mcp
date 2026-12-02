@@ -1,0 +1,257 @@
+product_area: vpn
+family: network
+
+# Cloud VPNs give clients or peers access to one VPC; an endpoint's keys and config file are withheld, since either connects to the VPC.
+
+excluded:
+  get-vpn-endpoint-config:
+    reason: >-
+      Returns the endpoint's client configuration file, base64-encoded, with the
+      endpoint's WireGuard private key or IPsec pre-shared key inside it: given
+      the file, anyone can join the VPN and reach every server on its VPC. That
+      is access, not information. The endpoint's address and public key are
+      answered by vultr_network_vpn_endpoints_get, and the file itself is
+      available in the Vultr portal.
+
+tools:
+  - name: vultr_network_vpns_list
+    access: read
+    enabled: true
+
+    description: |
+      Lists the Cloud VPNs on the active Vultr account, each with its label,
+      status, protocol (WireGuard, OpenVPN or IPsec), the VPC it gives access
+      to, the NAT gateway it runs on, the subnet its clients are addressed
+      from, its WireGuard server public key, creation date, and billing.
+
+      Use this tool to find how remote users or sites reach a private network,
+      or to get the VPN ID the endpoint tools take.
+
+      Do not use this tool for the VPC itself, which vultr_network_vpcs_get
+      returns, for the NAT gateway, which vultr_network_nat_gateways_get
+      returns, or for the clients connected to a VPN, which
+      vultr_network_vpn_endpoints_list returns.
+
+    operation: list-vpns
+
+    input:
+      type: object
+      properties:
+        vpc_id:
+          type: string
+          description: >-
+            ID of the VPC the VPN gives access to, as returned in the id field
+            by vultr_network_vpcs_list.
+          filter:
+            field: vpc_id
+            match: equals
+
+        protocol:
+          type: string
+          description: VPN protocol.
+          enum: [wireguard, openvpn, ipsec]
+          filter:
+            field: protocol
+            match: equals
+
+        status:
+          type: string
+          description: VPN status, such as active.
+          filter:
+            field: status
+            match: equals
+
+        page_size:
+          type: integer
+          description: >-
+            Maximum number of results to return. When a filter is supplied the
+            server scans the account and returns up to this many matches,
+            reporting in meta.filtered how much it scanned.
+          default: 100
+          minimum: 1
+          maximum: 500
+          maps_to: per_page
+
+        cursor:
+          type: string
+          description: Cursor returned by a previous request for the next page.
+
+    output:
+      from_openapi: true
+      include:
+        - id
+        - label
+        - status
+        - protocol
+        - vpc_id
+        - nat_gateway_id
+        - subnet
+        - subnet_prefix
+        - public_key
+        - date_created
+        - billing
+        - meta
+
+  - name: vultr_network_vpns_get
+    access: read
+    enabled: true
+
+    description: |
+      Gets one Cloud VPN by its ID, with its label, status, protocol
+      (WireGuard, OpenVPN or IPsec), the VPC it gives access to, the NAT
+      gateway it runs on, the subnet its clients are addressed from, its
+      WireGuard server public key, creation date, and billing.
+
+      Use this tool when a VPN ID is already known. To find one, use
+      vultr_network_vpns_list first.
+
+      Do not use this tool for the clients connected to the VPN, which
+      vultr_network_vpn_endpoints_list returns.
+
+    operation: get-vpn
+
+    input:
+      type: object
+      required:
+        - vpn_id
+      properties:
+        vpn_id:
+          type: string
+          description: >-
+            ID of the VPN, as returned in the id field by
+            vultr_network_vpns_list.
+          maps_to: vpn-id
+
+    output:
+      from_openapi: true
+      include:
+        - id
+        - label
+        - status
+        - protocol
+        - vpc_id
+        - nat_gateway_id
+        - subnet
+        - subnet_prefix
+        - public_key
+        - date_created
+        - billing
+
+  - name: vultr_network_vpn_endpoints_list
+    access: read
+    enabled: true
+
+    description: |
+      Lists the endpoints of one Cloud VPN, the clients or IPsec peers that
+      connect to it, each with its label, its IP address, its WireGuard
+      public key, for IPsec the peer's remote subnets, and when it was
+      created and last updated.
+
+      Use this tool to see who or what can connect to a VPN, or which address
+      a client is given inside it.
+
+      Do not use this tool for the VPN itself, which vultr_network_vpns_get
+      returns. No tool returns an endpoint's private key, pre-shared key or
+      configuration file.
+
+    operation: list-vpn-endpoints
+
+    input:
+      type: object
+      required:
+        - vpn_id
+      properties:
+        vpn_id:
+          type: string
+          description: >-
+            ID of the VPN, as returned in the id field by
+            vultr_network_vpns_list.
+          maps_to: vpn-id
+
+        page_size:
+          type: integer
+          description: Maximum number of results to return.
+          default: 100
+          minimum: 1
+          maximum: 500
+          maps_to: per_page
+
+        cursor:
+          type: string
+          description: Cursor returned by a previous request for the next page.
+
+    output:
+      from_openapi: true
+      include:
+        - id
+        - label
+        - remote_subnets
+        - created_at
+        - updated_at
+        - meta
+
+    computed:
+      ip_address:
+        type: string
+        description: The endpoint's address in the VPN subnet, or for IPsec the peer's public address.
+        from: config.ip_address
+      public_key:
+        type: string
+        description: The endpoint's WireGuard public key.
+        from: config.public_key
+
+  - name: vultr_network_vpn_endpoints_get
+    access: read
+    enabled: true
+
+    description: |
+      Gets one endpoint of a Cloud VPN by its ID, with its label, its IP
+      address, its WireGuard public key, for IPsec the peer's remote subnets,
+      and when it was created and last updated.
+
+      Use this tool when an endpoint ID is already known. To find one, use
+      vultr_network_vpn_endpoints_list first.
+
+      Do not use this tool to connect to the VPN: no tool returns an
+      endpoint's private key, pre-shared key or configuration file.
+
+    operation: get-vpn-endpoint
+
+    input:
+      type: object
+      required:
+        - vpn_id
+        - endpoint_id
+      properties:
+        vpn_id:
+          type: string
+          description: >-
+            ID of the VPN, as returned in the id field by
+            vultr_network_vpns_list.
+          maps_to: vpn-id
+
+        endpoint_id:
+          type: string
+          description: >-
+            ID of the endpoint, as returned in the id field by
+            vultr_network_vpn_endpoints_list.
+          maps_to: endpoint-id
+
+    output:
+      from_openapi: true
+      include:
+        - id
+        - label
+        - remote_subnets
+        - created_at
+        - updated_at
+
+    computed:
+      ip_address:
+        type: string
+        description: The endpoint's address in the VPN subnet, or for IPsec the peer's public address.
+        from: config.ip_address
+      public_key:
+        type: string
+        description: The endpoint's WireGuard public key.
+        from: config.public_key

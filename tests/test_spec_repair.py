@@ -94,7 +94,7 @@ def test_the_interface_layer_sees_the_repaired_spec():
     assert all("$ref" not in param for param in params)
 
 
-# -- operations api.vultr.com serves before its spec documents them -------------
+# -- operations api.vultr.com serves that its spec does not document -----------
 
 
 def test_the_supplement_only_carries_what_the_published_spec_lacks():

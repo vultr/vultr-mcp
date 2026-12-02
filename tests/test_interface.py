@@ -1838,6 +1838,7 @@ CREDENTIAL_OPERATIONS = {
     "get-bare-metal-vnc",
     "get-bare-metal-userdata",
     "get-instance-userdata",
+    "get-vpn-endpoint-config",
 }
 
 
